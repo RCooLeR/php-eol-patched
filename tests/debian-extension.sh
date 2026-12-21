@@ -8,6 +8,13 @@ test -s "$metadata/debian-source.sha256"
 test -s "$metadata/debian-source-files.sha256"
 test ! -d /usr/src/php
 
+# The Debian runtime installs this page outside the web root.
+status_page=/usr/local/php/php/fpm/status.html
+grep -Fq "textContent = proc['request uri']" "$status_page"
+grep -Fq 'pre.textContent = txt' "$status_page"
+grep -Fq 'cell.textContent = value' "$status_page"
+printf '%s\n' 'DEBIAN_FPM_STATUS_TEXT_OK'
+
 check_archive() {
     (cd /usr/src && sha256sum --check --strict --quiet "$metadata/debian-source.sha256")
 }

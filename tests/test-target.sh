@@ -4,6 +4,7 @@ version=${1:-$(php -n -r 'echo PHP_VERSION;')}
 source /tests/extensions.sh
 php "${php_args[@]}" -d phar.readonly=0 /tests/ordinary-compatibility.php
 php "${php_args[@]}" /tests/ordinary-https.php
+php "${php_args[@]}" -d opcache.enable_cli=1 -d opcache.file_update_protection=0 /tests/ordinary-opcache.php
 case "$version:$(uname -m)" in
     8.0.30:x86_64|8.1.34:*)
         # Mode 1215 compiles on first execution and exercises shared function metadata.

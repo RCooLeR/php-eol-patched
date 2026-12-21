@@ -20,7 +20,7 @@ number and a link to its source. The assigning CVE Numbering Authority's (CNA)
 newest published CVSS version is preferred. CISA-ADP, NVD or vendor scores fill
 gaps; CNA and NVD ratings can differ. Scores describe the original vulnerability, not the
 remaining risk after this repository's fixes or mitigations. Scores for the December
-critical advisories were checked on 2026-12-21, November releases on 2026-11-19
+advisories were checked on 2026-12-21, November releases on 2026-11-19
 and earlier entries on 2026-10-27.
 
 ## CVEs with missing fixes
@@ -55,6 +55,37 @@ PHP 7.0–8.1 use [Remi Collet's maintenance branches](https://github.com/remico
 Each version's `coverage/provenance.json` records the upstream fixes, backport
 sources and checksums. The JIT stays disabled by default. Tests enable it
 only on supported builds, covering script load, first execution and tracing.
+
+## December 2026 PHP High and Medium advisories
+
+The [December 17 PHP releases](https://www.php.net/ChangeLog-8.php#8.2.37)
+also cover three High and seven Medium advisories. We backport eight of these
+across 57 CVE and PHP version combinations. All eight means PHP 5.6.40,
+7.0.33, 7.1.33, 7.2.34, 7.3.33, 7.4.33, 8.0.30 and 8.1.34 on amd64 and
+arm64. The linked advisories supply the CVSS v4.0 scores.
+
+| CVE | CVSS v4.0 | What changed | Repository coverage |
+| --- | ---: | --- | --- |
+| [CVE-2024-8928](https://github.com/php/php-src/security/advisories/GHSA-626f-5vcj-8h2p) | 8.7 | Clean up uploads and buffered request bodies after failed startup and track temporary files for hard exits | Backported, all eight |
+| [CVE-2026-150185](https://github.com/php/php-src/security/advisories/GHSA-m3cg-vcm6-v2vc) | 8.7 | Reset multibyte state between shell escaping calls on thread-safe builds | Not affected on these non-thread-safe builds. The fix is also included in the CVE-2026-128988 patches |
+| [CVE-2026-150739](https://github.com/php/php-src/security/advisories/GHSA-2cjx-4p9f-p5vq) | 8.2 | Skip years before the requested timezone transition range and widen loop counters | Backported to 8.1. Earlier versions lack this yearly calculation |
+| [CVE-2026-151083](https://github.com/php/php-src/security/advisories/GHSA-588p-2r25-9crr) | 6.9 | Check mysqlnd greeting, column metadata and string bounds for mysqli and PDO MySQL | Backported, all eight |
+| [CVE-2026-151055](https://github.com/php/php-src/security/advisories/GHSA-m3cq-rxj5-32q9) | 6.9 | Reject self-referencing SOAP schema attributes | Backported, all eight |
+| [CVE-2026-151056](https://github.com/php/php-src/security/advisories/GHSA-2j6r-mvv5-p6pf) | 6.9 | Detect cycles and limit recursion while resolving SOAP schema groups and attribute groups | Backported, all eight |
+| [CVE-2026-151112](https://github.com/php/php-src/security/advisories/GHSA-jh9v-8282-q3w8) | 6.9 | PDO Firebird can expose uninitialized memory on short BLOB reads | Not affected, PDO Firebird is disabled |
+| [CVE-2026-150690](https://github.com/php/php-src/security/advisories/GHSA-846w-7xwm-8x7c) | 6.3 | Publish OPcache hash entries and resolve indirect entries atomically | Backported, all eight, including builds without JIT |
+| [CVE-2026-150728](https://github.com/php/php-src/security/advisories/GHSA-8mvj-9vcm-2r68) | 6.3 | Validate file session IDs before building paths for strict-mode existence checks | Backported, all eight |
+| [CVE-2026-150387](https://github.com/php/php-src/security/advisories/GHSA-q8fm-p8fx-h6r6) | 5.3 | Render FPM status values as text in the sample dashboard | Backported to all eight source trees. Debian installs the page, minimal omits it |
+
+The upload cleanup patches include the upload table reset and preserve the
+[worker termination policy](#eol-mitigations). The SOAP series applies the
+attribute fix before group cycle detection and the depth limit. The PHP
+5.6–7.2 mysqlnd patches account for the packet parsers changed by earlier
+backports. Each `coverage/provenance.json` lists the sources and adaptations.
+
+Applications should still limit user-supplied date ranges because large results
+consume memory. The Debian sample at `/usr/local/php/php/fpm/status.html` is
+not served by default. Replace any copies previously deployed to a web root.
 
 ## November 2026 PHP security releases
 
