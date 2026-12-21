@@ -465,13 +465,13 @@
     },
     {
       "file": "CVE-2026-150691.patch",
-      "sha256": "0ffef08ce6b1ceea667ae1833235b5661a682598e358396d8f163dd0a12143e6",
+      "sha256": "9913103071b42598f52d031f64350b0269bb49e12d28d87648dcb44c8a528a99",
       "sources": [
         "https://github.com/remicollet/php-src-security/commit/d783a93bb6a49e0a45099e3f089234cf0314e634",
         "https://github.com/php/php-src/commit/3344cfcc9939b4efe4f1267bec82e2194dca8c50",
         "https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m"
       ],
-      "adaptation": "Use the upstream GNU release fence when the compiler defines __ATOMIC_RELEASE. This branch lacks the HAVE_GNUC_ATOMICS configure check.",
+      "adaptation": "Read JIT_G(trigger) as the existing cleanup code does. The pinned zend_real_jit_func has no trigger parameter. Use the GNU release fence when the compiler defines __ATOMIC_RELEASE because this branch lacks the HAVE_GNUC_ATOMICS configure check.",
       "paths": [
         "ext/opcache/ZendAccelerator.h",
         "ext/opcache/jit/zend_jit.c",
