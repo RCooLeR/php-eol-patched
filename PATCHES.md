@@ -54,7 +54,7 @@ The PHP 5.6 patches come from [Surý's PHP 5.6.40-114 package](https://packages.
 PHP 7.0–8.1 use [Remi Collet's maintenance branches](https://github.com/remicollet/php-src-security).
 Each version's `coverage/provenance.json` records the upstream fixes, backport
 sources and checksums. The JIT stays disabled by default. Tests enable it
-only for ordinary function and tracing workloads on supported builds.
+only on supported builds, covering script load, first execution and tracing.
 
 ## November 2026 PHP security releases
 
