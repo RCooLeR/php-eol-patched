@@ -588,6 +588,35 @@
         "ext/mysqlnd/mysqlnd_alloc.c",
         "ext/mysqlnd/mysqlnd_wireprotocol.c"
       ]
+    },
+    {
+      "file": "CVE-2025-1220.patch",
+      "sha256": "41d1a8e317ba7cdf24698ec7d6b08c609904761a538020ee8017fcce97ca9984",
+      "sources": [
+        "https://github.com/remicollet/php-src-security/commit/36150278addd8686a9899559241296094bd57282",
+        "https://github.com/php/php-src/commit/cac8f7f1cf4939f55f06b68120040f057682d89c",
+        "https://github.com/php/php-src/security/advisories/GHSA-3cr5-j632-f35r"
+      ],
+      "adaptation": "Production source changes only. Apply GH-22617 next to cover persistent stream lookups.",
+      "paths": [
+        "ext/standard/fsock.c",
+        "main/streams/xp_socket.c"
+      ]
+    },
+    {
+      "file": "GH-22617.patch",
+      "sha256": "3cf5349c2b45b678e4824ab0c5e280d45d51305136ae1c0684176e1a6dfcd23d",
+      "sources": [
+        "https://github.com/php/php-src/commit/df773093effb5f0479634b254753b6d42c645c35",
+        "https://github.com/php/php-src/issues/22617"
+      ],
+      "adaptation": "Adapt the private streams header and both persistent key builders to the local source. Test both socket APIs in tests/ordinary-sockets.php.",
+      "paths": [
+        "ext/standard/fsock.c",
+        "ext/standard/streamsfuncs.c",
+        "main/streams/php_streams_int.h",
+        "main/streams/streams.c"
+      ]
     }
   ],
   "verification_limits": {

@@ -1028,6 +1028,35 @@
         "ext/mysqlnd/mysqlnd_alloc.c",
         "ext/mysqlnd/mysqlnd_wireprotocol.c"
       ]
+    },
+    {
+      "file": "CVE-2025-1220.patch",
+      "sha256": "a504f11e1f6e9000af41d04650f1feb22b959a3816d3557aa1af49414af1ae93",
+      "sources": [
+        "https://github.com/remicollet/php-src-security/commit/8aad7c1186bfc4c81399564e3657cd285189dbe1",
+        "https://github.com/php/php-src/commit/cac8f7f1cf4939f55f06b68120040f057682d89c",
+        "https://github.com/php/php-src/security/advisories/GHSA-3cr5-j632-f35r"
+      ],
+      "adaptation": "Production source changes only. Apply GH-22617 next to cover persistent stream lookups.",
+      "paths": [
+        "ext/standard/fsock.c",
+        "main/streams/xp_socket.c"
+      ]
+    },
+    {
+      "file": "GH-22617.patch",
+      "sha256": "06ec3bcaebd89a1baaaeec16e2aecbca308a193591446a2c1f40cf768fe3b2d3",
+      "sources": [
+        "https://github.com/php/php-src/commit/df773093effb5f0479634b254753b6d42c645c35",
+        "https://github.com/php/php-src/issues/22617"
+      ],
+      "adaptation": "Adapt the private streams header and both persistent key builders to the local source. Release temporary strings with zend_string_release on this branch. Test both socket APIs in tests/ordinary-sockets.php.",
+      "paths": [
+        "ext/standard/fsock.c",
+        "ext/standard/streamsfuncs.c",
+        "main/streams/php_streams_int.h",
+        "main/streams/streams.c"
+      ]
     }
   ],
   "verification_limits": {

@@ -118,6 +118,10 @@ def runtime_suite(report, image, version, variant="minimal"):
     cli = command(["docker", "run", "--rm"] + container_options() +
                   ["--entrypoint", "/usr/local/bin/php", image, "-n", "/tests/control.php"])
     core.record(report, "Runtime CLI controls", cli.returncode == 0, decoded(cli))
+    sockets = command(["docker", "run", "--rm"] + container_options() +
+                      ["--entrypoint", "/usr/local/bin/php", image, "-n", "/tests/ordinary-sockets.php"])
+    core.record(report, "Socket hostname validation and persistent connections",
+                sockets.returncode == 0, decoded(sockets))
     name = "php-runtime-test-" + uuid.uuid4().hex
     environment_probe = "inherited-" + uuid.uuid4().hex
     started = False

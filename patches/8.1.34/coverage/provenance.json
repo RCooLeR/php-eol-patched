@@ -465,6 +465,21 @@
         "ext/mysqlnd/mysqlnd_alloc.c",
         "ext/mysqlnd/mysqlnd_wireprotocol.c"
       ]
+    },
+    {
+      "file": "GH-22617.patch",
+      "sha256": "e60fad4e4a248986cb9a6d4b2fe537a67debd81a10fae9b5fb5d17d3de6d597e",
+      "sources": [
+        "https://github.com/php/php-src/commit/df773093effb5f0479634b254753b6d42c645c35",
+        "https://github.com/php/php-src/issues/22617"
+      ],
+      "adaptation": "Adapt the private streams header and both persistent key builders to the local source. Test both socket APIs in tests/ordinary-sockets.php.",
+      "paths": [
+        "ext/standard/fsock.c",
+        "ext/standard/streamsfuncs.c",
+        "main/streams/php_streams_int.h",
+        "main/streams/streams.c"
+      ]
     }
   ],
   "verification_limits": {

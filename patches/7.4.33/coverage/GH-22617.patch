@@ -1,0 +1,107 @@
+From df773093effb5f0479634b254753b6d42c645c35 Mon Sep 17 00:00:00 2001
+From: David Carlier <devnexen@gmail.com>
+Date: Sun, 12 Jul 2026 23:47:06 +0100
+Subject: [PATCH] GH-22617: avoid null byte truncation of persistent stream
+ keys
+
+Abstract unix domain socket addresses begin with a null byte, but the
+persistent stream list is keyed by a NUL-terminated string. The key was
+truncated at that null byte, so distinct abstract sockets collapsed onto
+the same persistent resource in p(f)sockopen() and stream_socket_client().
+
+Escape null bytes (and backslashes, to stay unambiguous) when building the
+persistent hash key so the full address is preserved. The escaping helper
+lives in ext/standard rather than the public streams header, since only
+p(f)sockopen() and stream_socket_client() need it.
+
+Fix #22617
+
+close GH-22704
+---
+diff --git a/ext/standard/fsock.c b/ext/standard/fsock.c
+--- a/ext/standard/fsock.c
++++ b/ext/standard/fsock.c
+@@ -24,6 +24,7 @@
+ #include <stddef.h>
+ #include "php_network.h"
+ #include "file.h"
++#include "streams/php_streams_int.h"
+ 
+ static size_t php_fsockopen_format_host_port(char **message, const char *prefix, size_t prefix_len,
+ 	const char *host, size_t host_len, zend_long port)
+@@ -81,8 +82,9 @@
+ 	ZEND_PARSE_PARAMETERS_END_EX(RETURN_FALSE);
+ 
+ 	if (persistent) {
+-		php_fsockopen_format_host_port(&hashkey, "pfsockopen__", strlen("pfsockopen__"), host,
+-				host_len, port);
++		zend_string *escaped = php_stream_escape_persistent_key(host, host_len);
++		spprintf(&hashkey, 0, "pfsockopen__%s:" ZEND_LONG_FMT, ZSTR_VAL(escaped), port);
++		zend_string_release_ex(escaped, 0);
+ 	}
+ 
+ 	if (port > 0) {
+diff --git a/ext/standard/streamsfuncs.c b/ext/standard/streamsfuncs.c
+--- a/ext/standard/streamsfuncs.c
++++ b/ext/standard/streamsfuncs.c
+@@ -28,6 +28,7 @@
+ #include "streamsfuncs.h"
+ #include "php_network.h"
+ #include "php_string.h"
++#include "streams/php_streams_int.h"
+ #if HAVE_UNISTD_H
+ #include <unistd.h>
+ #endif
+@@ -117,7 +118,9 @@
+ 	context = php_stream_context_from_zval(zcontext, flags & PHP_FILE_NO_DEFAULT_CONTEXT);
+ 
+ 	if (flags & PHP_STREAM_CLIENT_PERSISTENT) {
+-		spprintf(&hashkey, 0, "stream_socket_client__%s", ZSTR_VAL(host));
++		zend_string *escaped = php_stream_escape_persistent_key(ZSTR_VAL(host), ZSTR_LEN(host));
++		spprintf(&hashkey, 0, "stream_socket_client__%s", ZSTR_VAL(escaped));
++		zend_string_release_ex(escaped, 0);
+ 	}
+ 
+ 	/* prepare the timeout value for use */
+diff --git a/main/streams/php_streams_int.h b/main/streams/php_streams_int.h
+--- a/main/streams/php_streams_int.h
++++ b/main/streams/php_streams_int.h
+@@ -65,3 +65,7 @@
+ 
+ void php_stream_tidy_wrapper_error_log(php_stream_wrapper *wrapper);
+ void php_stream_display_wrapper_errors(php_stream_wrapper *wrapper, const char *path, const char *caption);
++
++/* Escapes NUL and backslash bytes so a host containing them cannot truncate or
++ * collide the persistent stream hash key. */
++zend_string *php_stream_escape_persistent_key(const char *host, size_t hostlen);
+diff --git a/main/streams/streams.c b/main/streams/streams.c
+--- a/main/streams/streams.c
++++ b/main/streams/streams.c
+@@ -139,6 +139,27 @@
+ }
+ 
+ /* }}} */
++
++zend_string *php_stream_escape_persistent_key(const char *host, size_t hostlen)
++{
++	zend_string *escaped = zend_string_safe_alloc(hostlen, 2, 0, 0);
++	char *ptr = ZSTR_VAL(escaped);
++	for (size_t i = 0; i < hostlen; i++) {
++		if (host[i] == '\0') {
++			*ptr++ = '\\';
++			*ptr++ = '0';
++		} else if (host[i] == '\\') {
++			*ptr++ = '\\';
++			*ptr++ = '\\';
++		} else {
++			*ptr++ = host[i];
++		}
++	}
++	*ptr = '\0';
++	ZSTR_LEN(escaped) = ptr - ZSTR_VAL(escaped);
++
++	return escaped;
++}
+ 
+ static zend_llist *php_get_wrapper_errors_list(php_stream_wrapper *wrapper)
+ {
