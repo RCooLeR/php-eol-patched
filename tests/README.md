@@ -23,6 +23,13 @@ and the original published whitespace expectations; PHP 8.0 HTTP fixtures expect
 native HTTP/1.1 request line. PHP 7.4 also checks immediate rejection of an
 overflowing CLI worker count and ordinary operation with two workers.
 
+The [socket regression](ordinary-sockets.php) runs in each runtime image with
+`php -n`. It checks that a fresh connection rejects a hostname containing a NUL
+byte, then repeats the check after caching a valid connection through each
+persistent API. It also verifies that a second valid request reaches the same
+peer and that Linux abstract Unix sockets with embedded NUL and backslash bytes
+remain distinct. The checks use only local sockets.
+
 Published cookie-prefix and multipart-boundary payloads run through FPM on every
 branch. They retain ordinary cookies and fields as controls.
 

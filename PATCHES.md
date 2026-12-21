@@ -29,11 +29,11 @@ and earlier entries on 2026-10-27.
 | --- | --- | --- | --- | --- |
 | CVE-2023-3247 | [2.6 (v3.1)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2023/3xxx/CVE-2023-3247.json) | SOAP Digest authentication fails to check randomness errors | **7.1–7.4**; candidate backports failed the compressed-request failure test | Published fix included in 5.6, 7.0, 8.0, 8.1; [Notes](#notes-cve-2023-3247) |
 | CVE-2024-2408 · [Notes](#notes-cve-2024-2408) | [5.9 (v3.1)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2024/2xxx/CVE-2024-2408.json) | RSA PKCS#1 decryption exposes the Marvin timing attack | **5.6–7.1, 8.1** | **7.2–8.0 via OpenSSL**, according to Debian's fixed-package criteria |
-| CVE-2025-1220 | [3.7 (v3.1)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/1xxx/CVE-2025-1220.json) | Network functions truncate NUL-containing hostnames, potentially bypassing access checks | **7.1–8.0; persistent-socket gap ([Notes](#notes-cve-2025-1220))** | No complete fix claimed |
 
-These remaining gaps require a compatible backport, a dependency repair or a
-published follow-up that covers the remaining path. The two critical EOL
-mitigations are listed separately below and are not complete fixes.
+The SOAP fix still needs compatible request cleanup. The OpenSSL fix requires
+a library update. See also the
+[session upload progress mitigation](#november-2026-php-security-releases)
+and the [two EOL mitigations](#eol-mitigations).
 
 ## December 2026 PHP critical advisories
 
@@ -358,6 +358,7 @@ PHP 5.6/7.0 coverage is listed separately below; missing branches are listed at 
 | CVE-2024-5458 | [5.3 (v3.1)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2024/5xxx/CVE-2024-5458.json) | URL filtering accepts invalid user information | **Fixed** | 7.1–8.0 |
 | CVE-2024-8925 | [3.1 (v3.1)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2024/8xxx/CVE-2024-8925.json) | Malformed multipart data suppresses legitimate request fields | **Fixed** | 7.1–8.0 |
 | CVE-2025-1219 | [6.3 (v4.0)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/1xxx/CVE-2025-1219.json) | libxml redirects use incorrect Content-Type headers for charset detection | **Fixed** | 7.1–8.0 |
+| CVE-2025-1220 · [Notes](#notes-cve-2025-1220) | [3.7 (v3.1)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/1xxx/CVE-2025-1220.json) | Embedded NUL bytes in socket hostnames can bypass application access checks | **Fixed** | All eight builds |
 | CVE-2025-1736 · [Notes](#notes-stream-prerequisites) | [6.3 (v4.0)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/1xxx/CVE-2025-1736.json) | HTTP stream header validation mishandles line endings and omits headers | **Fixed** | 7.1–8.0 |
 | CVE-2025-6491 · [Notes](#notes-large-input-tests) | [5.9 (v3.1)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/6xxx/CVE-2025-6491.json) | SOAP parsing dereferences NULL for oversized XML namespace prefixes | **Fixed** | 7.1–8.0 |
 | CVE-2026-7261 | [6.3 (v4.0)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/7xxx/CVE-2026-7261.json) | SoapServer session persistence mishandles faults, leaving freed object references | **Fixed** | 7.1–8.1 |
@@ -402,15 +403,16 @@ The SOAP QName and metaphone regressions exceed 2 GiB and run separately using
   PHP 5.6–7.1 and 8.1 retain dependency gaps; the PHP 8.1 release number alone
   does not fix its Bookworm OpenSSL dependency. See the package table below and
   [PHP's guidance](https://www.php.net/ChangeLog-8.php#8.1.29).
-- <a name="notes-cve-2025-1220"></a>**CVE-2025-1220:** Additional backports are skipped. The
-  [published hostname fix](https://github.com/php/php-src/commit/cac8f7f1cf4939f55f06b68120040f057682d89c)
-  still permits NUL-truncated persistent-socket reuse before hostname validation;
-  a local regression reproduced this on PHP 7.1. Existing PHP 5.6/7.0 maintenance
-  patches remain, but complete coverage is not claimed. The ordinary new-connection
-  tests alone do not verify this reuse path. The available native
-  [7.4](https://github.com/remicollet/php-src-security/commit/d407d8a8735ebf43bee3e6b49fb013b8aa4b6bfc)
-  and [8.0](https://github.com/remicollet/php-src-security/commit/36150278addd8686a9899559241296094bd57282)
-  patches are also omitted here: they leave the same reuse path unchanged.
+- <a name="notes-cve-2025-1220"></a>**CVE-2025-1220** covers hostname validation in
+  `fsockopen()`, `pfsockopen()` and `stream_socket_client()`. PHP 7.1–8.0 add
+  the [hostname fix](https://github.com/php/php-src/commit/cac8f7f1cf4939f55f06b68120040f057682d89c).
+  PHP 5.6 and 7.0 already carry maintenance ports, and PHP 8.1.34 includes the
+  [upstream fix](https://github.com/php/php-src/security/advisories/GHSA-3cr5-j632-f35r).
+  Persistent connection lookup happens before hostname validation. All eight builds
+  also backport [GH-22617](https://github.com/php/php-src/commit/df773093effb5f0479634b254753b6d42c645c35)
+  to preserve the full address in the lookup key. The
+  [runtime regression](tests/ordinary-sockets.php) checks rejection on new and cached
+  connections, valid reuse and distinct Linux abstract Unix sockets.
 - <a name="notes-cve-2026-7258"></a>**CVE-2026-7258:** PHP 7.1–7.3 include ports of the applicable published
   unsigned-character conversions, including the reported URL-decoding path.
   Adaptations preserve older formatting parsers, URL user information and FPM
@@ -432,7 +434,7 @@ The OpenSSL package classification applies to RSA PKCS#1 v1.5 private decryption
 | 5.6–7.1 (Stretch) | `libssl1.1 1.1.0l-1~deb9u6` | **Not fixed** |
 | 7.2–7.4 (Buster) | `libssl1.1 1.1.1n-0+deb10u6` | **Fixed via OpenSSL**; exceeds Debian's `1.1.1n-0+deb10u4` threshold |
 | 8.0 (Bullseye) | `libssl1.1 1.1.1w-0+deb11u8` | **Fixed via OpenSSL**; exceeds Debian's `1.1.1n-0+deb11u4` threshold |
-| 8.1 (Bookworm) | `libssl3 3.0.22-1~deb12u1` | **Not fixed**; Debian reports the required support is absent |
+| 8.1 (Bookworm) | `libssl3 3.0.22-1~deb12u2` | **Not fixed**. Debian reports the required support is absent |
 
 Images record package versions in `/usr/share/php-eol-patched/runtime-packages.tsv`.
 Replacing linked libraries requires reassessing this status.
@@ -462,6 +464,7 @@ Published sources for the added fixes:
 | CVE-2024-5458 | [4066610b](https://github.com/php/php-src/commit/4066610b47e22c24cbee91be434a94357056a479), [08be64e4](https://github.com/php/php-src/commit/08be64e40197fc12dca5f802d16748d9c3cb4cb4), [76362f95](https://github.com/php/php-src/commit/76362f9526afbd5565003d981f9507aaf62337f2), [87a7b8da](https://github.com/php/php-src/commit/87a7b8dab75e221a1fcd74cf34dc650f7253c12c), [b919ad03](https://github.com/php/php-src/commit/b919ad0323dbc3e1e1ac0f6ba8ec2ad380579918), [7e0e3cc8](https://github.com/php/php-src/commit/7e0e3cc820c493301409a0ce2b6ef95e0ab06b0c) |
 | CVE-2024-8925 | [19b49258](https://github.com/php/php-src/commit/19b49258d0c5a61398d395d8afde1123e8d161e0) |
 | CVE-2025-1219 | [f901bec4](https://github.com/php/php-src/commit/f901bec494ae921f36e1066e4380b92888757f0f), [b6004a04](https://github.com/php/php-src/commit/b6004a043c16b211d462218fbb3f72db68ec2b18) |
+| CVE-2025-1220 | Hostname backports for [7.1](https://github.com/remicollet/php-src-security/commit/8aad7c1186bfc4c81399564e3657cd285189dbe1), [7.2](https://github.com/remicollet/php-src-security/commit/a4b2ac8bb3c864e92e00005dbbf75eae2f9d3a59), [7.3](https://github.com/remicollet/php-src-security/commit/6c96518b675a35daf44aaa2d50f03ad08f9fd5e6), [7.4](https://github.com/remicollet/php-src-security/commit/d407d8a8735ebf43bee3e6b49fb013b8aa4b6bfc) and [8.0](https://github.com/remicollet/php-src-security/commit/36150278addd8686a9899559241296094bd57282), plus [GH-22617](https://github.com/php/php-src/commit/df773093effb5f0479634b254753b6d42c645c35) for all eight versions |
 | CVE-2025-1736 | [41d49abb](https://github.com/php/php-src/commit/41d49abbd99dab06cdae4834db664435f8177174) |
 | CVE-2025-6491 | [9cb3d8d2](https://github.com/php/php-src/commit/9cb3d8d200f0c822b17bda35a2a67a97b039d3e1) |
 | CVE-2026-7261 | [b9f81dea](https://github.com/php/php-src/commit/b9f81deadfda4df332fd75e20c03b3812038cd3f) |
@@ -599,7 +602,12 @@ The ordered series, source hashes and provenance are under `patches/5.6.40/` and
 
 ## Other CVEs fixed in PHP 5.6 and 7.0
 
-The original maintenance series includes **53 additional CVE IDs for PHP 5.6.40** and **59 for PHP 7.0.33**, beyond the 19 CVEs in the core/SOAP/Phar/HTTP/TLS/FPM table. The PostgreSQL additions are listed separately above. These counts describe included patch contents in enabled components, not the number of regression tests or complete post-EOL coverage.
+The original maintenance series includes **53 additional CVE IDs for PHP 5.6.40**
+and **59 for PHP 7.0.33**, beyond the 19 CVEs in the core/SOAP/Phar/HTTP/TLS/FPM
+table. Both totals include [CVE-2023-3247](#notes-cve-2023-3247), listed separately
+because other versions still lack the fix. The PostgreSQL additions are listed
+above. These counts cover the patches in enabled components. They do not measure
+test coverage or establish complete post-EOL support.
 
 PHP 5.6 release-note evidence is in the [frozen published NEWS](https://github.com/shivammathur/php-src-backports/blob/989262e3e9dcca7642b644a75d209c5b7740e294/NEWS). Later changes use the [native PHP 5.6 maintenance archive](https://deb.freexian.com/extended-lts/pool/main/p/php5/php5_5.6.40%2Bdfsg-0%2Bdeb8u23.debian.tar.xz) and published ports. PHP 7.0 IDs follow the selected patch filenames and headers from the [PHP 7.0 maintenance archive](https://deb.freexian.com/extended-lts/pool/main/p/php7.0/php7.0_7.0.33-0+deb9u26.debian.tar.xz). The [PHP 5.6 provenance](patches/5.6.40/provenance.json) and [PHP 7.0 provenance](patches/7.0.33/provenance.json) record the selected sources; patch headers retain upstream links.
 
@@ -656,6 +664,7 @@ PHP 5.6 release-note evidence is in the [frozen published NEWS](https://github.c
 | CVE-2020-7066 | [5.3 (v3.1)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/7xxx/CVE-2020-7066.json) | `get_headers()` truncates URLs at NUL bytes | **Fixed** | **Fixed** |
 | CVE-2024-11233 · [Notes](#notes-stream-prerequisites) | [4.8 (v3.1)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2024/11xxx/CVE-2024-11233.json) | Quoted-printable stream decoding reads beyond its buffer | **Fixed** | **Fixed** |
 | CVE-2024-11234 · [Notes](#notes-stream-prerequisites) | [4.8 (v3.1)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2024/11xxx/CVE-2024-11234.json) | HTTP proxy streams permit CRLF injection and request smuggling | **Fixed** | **Fixed** |
+| CVE-2025-1220 · [Notes](#notes-cve-2025-1220) | [3.7 (v3.1)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/1xxx/CVE-2025-1220.json) | Embedded NUL bytes in socket hostnames can bypass application access checks | **Fixed** | **Fixed** |
 | CVE-2025-1736 · [Notes](#notes-stream-prerequisites) | [6.3 (v4.0)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/1xxx/CVE-2025-1736.json) | HTTP stream header validation mishandles line endings and omits headers | **Fixed** | **Fixed** |
 | CVE-2020-7059 · [Notes](#notes-gd-string-sqlite-tests) | [6.5 (v3.1)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/7xxx/CVE-2020-7059.json) | `fgetss()` reads beyond the tag-stripping buffer | **Fixed** | **Fixed** |
 | CVE-2020-7067 · [Notes](#notes-cve-2020-7067) | [7.5 (v3.1)](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/7xxx/CVE-2020-7067.json) | EBCDIC `urldecode()` uses invalid signed array indexes | **Fixed** | **Fixed** |
