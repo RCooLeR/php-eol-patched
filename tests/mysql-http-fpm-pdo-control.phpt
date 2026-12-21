@@ -1,5 +1,5 @@
 --TEST--
-PDO MySQL reads valid values through the published mysqlnd fake-server fixture
+PDO MySQL quotes GB18030 and reads valid values through the mysqlnd fake-server fixture
 --SKIPIF--
 <?php
 if (!extension_loaded('pdo_mysql')) die('skip pdo_mysql required');
@@ -13,10 +13,16 @@ $process = run_fake_server_in_background('query_response_row_read_two_fields', 3
 $conn = null;
 try {
     $process->wait();
-    $conn = new PDO('mysql:host=127.0.0.1;port=33305', 'root', '', array(
+    $conn = new PDO('mysql:host=127.0.0.1;port=33305;charset=gb18030', 'root', '', array(
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_STRINGIFY_FETCHES => true
     ));
+    // Check the local quoter without sending these strings to the fixture.
+    if (bin2hex($conn->quote("\x81")) !== '275c8127'
+        || bin2hex($conn->quote("\xd6\xd0")) !== '27d6d027'
+        || bin2hex($conn->quote("\x81\x30\x81\x30")) !== '278130813027') {
+        throw new RuntimeException('Unexpected GB18030 quoting');
+    }
     $expected = array('intval' => '14', 'fltval' => '2.3', 'dblval' => '1.2',
         'datval' => '2014-12-15', 'timval' => '13:00:02',
         'dtival' => '2014-12-16 13:00:01', 'bitval' => '578721382704613384', 'strval' => 'test');

@@ -584,6 +584,35 @@
       "paths": [
         "ext/standard/http_fopen_wrapper.c"
       ]
+    },
+    {
+      "file": "CVE-2026-151070.patch",
+      "sha256": "395936e08db8282eb0d5af25322918b14ff52adedb8f9d4f263e0e069160d3e2",
+      "sources": [
+        "https://github.com/remicollet/php-src-security/commit/72a6e8094ca84892ce9b212ebc3f8bba2ab10cca",
+        "https://github.com/php/php-src/commit/d4ef038cf4e50cd122a05b43236150044f81e412",
+        "https://github.com/php/php-src/security/advisories/GHSA-2pc2-jj6q-5rph"
+      ],
+      "adaptation": "Branch maintenance patch, production source changes only.",
+      "paths": [
+        "ext/mysqlnd/mysqlnd_charset.c"
+      ]
+    },
+    {
+      "file": "CVE-2026-128988.patch",
+      "sha256": "aa559d5ce831a9c3e8f6168cf8dab14e3ff936e4505d4b57d13d7267a5a1df9b",
+      "sources": [
+        "https://github.com/remicollet/php-src-security/commit/2e2d737acca21eeb92909ca42beb4d5ce6cb4d2e",
+        "https://github.com/php/php-src/commit/ad97abde76357439b6a841bd10a822ae6f9b2bd7",
+        "https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp"
+      ],
+      "adaptation": "Branch maintenance patch, production source changes only.",
+      "paths": [
+        "TSRM/tsrm_win32.c",
+        "ext/standard/exec.c",
+        "ext/standard/proc_open.c",
+        "win32/codepage.h"
+      ]
     }
   ],
   "verification_limits": {
