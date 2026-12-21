@@ -1,5 +1,5 @@
 <?php
-/* Ordinary inputs for shell quoting, archives, sessions, timezones and HTTP. */
+/* Ordinary inputs for shell quoting, archives, SOAP, streams, sessions, timezones and HTTP. */
 function ordinaryCheck($condition, $message)
 {
     if (!$condition) {
@@ -68,6 +68,19 @@ try {
         'OpenSSL archive file contents');
     unset($archive);
 
+    $client = new SoapClient(__DIR__ . '/ordinary-schema.wsdl', array('cache_wsdl' => WSDL_CACHE_NONE));
+    $types = implode("\n", $client->__getTypes());
+    ordinaryCheck(strpos($types, 'Book') !== false && strpos($types, 'title') !== false
+        && strpos($types, 'code') !== false, 'Resolve SOAP group and attribute references');
+    unset($client);
+
+    $temporary = tmpfile();
+    ordinaryCheck($temporary !== false, 'Open temporary stream');
+    $metadata = stream_get_meta_data($temporary);
+    ordinaryCheck(fwrite($temporary, 'book') === 4 && rewind($temporary)
+        && fread($temporary, 4) === 'book', 'Read and write temporary stream');
+    ordinaryCheck(fclose($temporary) && !file_exists($metadata['uri']), 'Unlink closed temporary stream');
+
     ini_set('session.save_handler', 'files');
     ini_set('session.save_path', $directory);
     ini_set('session.use_cookies', '0');
@@ -80,7 +93,8 @@ try {
     ordinaryCheck(session_status() === PHP_SESSION_NONE, 'Save ordinary session');
     $_SESSION = array();
     session_id($sessionId);
-    ordinaryCheck(session_start(), 'Reopen ordinary session');
+    ini_set('session.use_strict_mode', '1');
+    ordinaryCheck(session_start() && session_id() === $sessionId, 'Reopen existing session in strict mode');
     ordinaryCheck($_SESSION === array('counter' => 1, 'cart' => array('book', 'pen')),
         'Session values persist');
     $_SESSION = array('counter' => 2);
@@ -100,6 +114,15 @@ try {
     $summer->setTimezone(new DateTimeZone('UTC'));
     ordinaryCheck($summer->format('Y-m-d H:i:s') === '2026-07-15 11:00:00',
         'Timezone conversion preserves instant');
+
+    if (PHP_VERSION_ID >= 80100) {
+        $begin = strtotime('2050-01-01 UTC');
+        $end = strtotime('2051-01-01 UTC');
+        $transitions = $timezone->getTransitions($begin, $end);
+        ordinaryCheck(array_column($transitions, 'offset') === array(0, 3600, 0)
+            && $transitions === timezone_transitions_get($timezone, $begin, $end),
+            'Future daylight saving transitions in both date APIs');
+    }
 
     $listener = stream_socket_server('tcp://127.0.0.1:0', $errorNumber, $errorMessage);
     ordinaryCheck($listener !== false, 'Listen for ordinary HTTP response');
@@ -140,4 +163,4 @@ try {
     rmdir($directory);
 }
 
-echo 'PASS PHP ', PHP_VERSION, " ordinary archive, session, timezone and HTTP compatibility\n";
+echo 'PASS PHP ', PHP_VERSION, " ordinary archive, SOAP, stream, session, timezone and HTTP compatibility\n";
