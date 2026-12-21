@@ -154,6 +154,113 @@
         "ext/standard/exec.c",
         "ext/standard/php_string.h"
       ]
+    },
+    {
+      "file": "CVE-2024-8928.patch",
+      "sha256": "95b57c95fa74437a7e3b30c9b8e8e8d8bd2323f97ab1171931aa7333cab71f59",
+      "sources": [
+        "https://packages.sury.org/php/pool/main/p/php5.6/php5.6_5.6.40-114%2Bdebsuryorg12.1%2B1.debian.tar.xz",
+        "https://github.com/php/php-src/commit/c47d357db57d312b12b5a1645b61bab848163b82",
+        "https://github.com/php/php-src/commit/45d7350a8ad72b92787a9910281ceab2b7ed6afc",
+        "https://github.com/php/php-src/security/advisories/GHSA-626f-5vcj-8h2p"
+      ],
+      "adaptation": "Debian patches 0434 and 0435. Production source changes only. Include the upload table reset after destruction and retain the allocator exit. Match the PHP 5.6 allocator context without the extra blank line.",
+      "paths": [
+        "Zend/zend.c",
+        "Zend/zend.h",
+        "Zend/zend_alloc.c",
+        "main/main.c",
+        "main/php_open_temporary_file.c",
+        "main/php_open_temporary_file.h",
+        "main/rfc1867.c",
+        "main/streams/plain_wrapper.c"
+      ]
+    },
+    {
+      "file": "CVE-2026-150387.patch",
+      "sha256": "680004ad2db4c93524674ba3e76831166266bee7ee308611de590169dca66d80",
+      "sources": [
+        "https://packages.sury.org/php/pool/main/p/php5.6/php5.6_5.6.40-114%2Bdebsuryorg12.1%2B1.debian.tar.xz",
+        "https://github.com/php/php-src/commit/9038f7cf744c9579fa2fcb9eb6873f4829f89be7",
+        "https://github.com/php/php-src/security/advisories/GHSA-q8fm-p8fx-h6r6"
+      ],
+      "adaptation": "Debian patch 0438. Production source changes only.",
+      "paths": [
+        "sapi/fpm/status.html.in"
+      ]
+    },
+    {
+      "file": "CVE-2026-151055.patch",
+      "sha256": "b16d7ea6b91288074846b417f0b702bbce610c5cb281834030b30dc320da6014",
+      "sources": [
+        "https://packages.sury.org/php/pool/main/p/php5.6/php5.6_5.6.40-114%2Bdebsuryorg12.1%2B1.debian.tar.xz",
+        "https://github.com/php/php-src/commit/f5c2909bb4e0afbfe102e427f20520afcd82c90a",
+        "https://github.com/php/php-src/security/advisories/GHSA-m3cq-rxj5-32q9"
+      ],
+      "adaptation": "Debian patch 0439. Production source changes only.",
+      "paths": [
+        "ext/soap/php_schema.c",
+        "ext/soap/php_sdl.h"
+      ]
+    },
+    {
+      "file": "CVE-2026-151056.patch",
+      "sha256": "604aad73f378d6a144b03625fef0744bb749a67d0a115ddd0a7184d1e86cbe94",
+      "sources": [
+        "https://packages.sury.org/php/pool/main/p/php5.6/php5.6_5.6.40-114%2Bdebsuryorg12.1%2B1.debian.tar.xz",
+        "https://github.com/php/php-src/commit/797e3ea97599e3276bc71c1350ed056af435e4a4",
+        "https://github.com/php/php-src/commit/4c8dc6d641486ce484d355d64b2d9de385cb20ba",
+        "https://github.com/php/php-src/security/advisories/GHSA-2j6r-mvv5-p6pf"
+      ],
+      "adaptation": "Debian patches 0440 and 0441. Production source changes only. Include group cycle detection before the depth limit. Apply after CVE-2026-151055.",
+      "paths": [
+        "ext/soap/php_schema.c",
+        "ext/soap/php_sdl.h"
+      ]
+    },
+    {
+      "file": "CVE-2026-150728.patch",
+      "sha256": "f0a07826f997b097c37168e428bd86e5b574a49b44f5f051f3ecd5528fc47090",
+      "sources": [
+        "https://packages.sury.org/php/pool/main/p/php5.6/php5.6_5.6.40-114%2Bdebsuryorg12.1%2B1.debian.tar.xz",
+        "https://github.com/php/php-src/commit/93347aef06e659ae536d420d25be611b83ae32aa",
+        "https://github.com/php/php-src/security/advisories/GHSA-8mvj-9vcm-2r68"
+      ],
+      "adaptation": "Debian patch 0445. Production source changes only.",
+      "paths": [
+        "ext/session/mod_files.c"
+      ]
+    },
+    {
+      "file": "CVE-2026-150690.patch",
+      "sha256": "a6318c1b9af1969dd0d4f9027fa1d2937d5b3db8f97d7d306ad15aea39a9af59",
+      "sources": [
+        "https://packages.sury.org/php/pool/main/p/php5.6/php5.6_5.6.40-114%2Bdebsuryorg12.1%2B1.debian.tar.xz",
+        "https://github.com/php/php-src/commit/287160062d6054fb560794da8678523a9e61fa88",
+        "https://github.com/php/php-src/security/advisories/GHSA-846w-7xwm-8x7c"
+      ],
+      "adaptation": "Debian patch 0446. Production source changes only.",
+      "paths": [
+        "ext/opcache/ZendAccelerator.c",
+        "ext/opcache/zend_accelerator_hash.c",
+        "ext/opcache/zend_accelerator_hash.h",
+        "ext/opcache/zend_accelerator_module.c"
+      ]
+    },
+    {
+      "file": "CVE-2026-151083.patch",
+      "sha256": "5159b7913244e797f2b5869c521c998a95014da5c766b6692c88e52a89200ba5",
+      "sources": [
+        "https://packages.sury.org/php/pool/main/p/php5.6/php5.6_5.6.40-114%2Bdebsuryorg12.1%2B1.debian.tar.xz",
+        "https://github.com/remicollet/php-src-security/commit/799681fbf679438d8df8d5c39393966c86231018",
+        "https://github.com/php/php-src/commit/b7fee457cb1d1faa5eaf301f0ba3120ac010ebdb",
+        "https://github.com/php/php-src/security/advisories/GHSA-588p-2r25-9crr"
+      ],
+      "adaptation": "Debian patch 0448. Production source changes only. Complete the greeting and column bounds checks for the local mysqlnd backports using the PHP 7.3 maintenance version.",
+      "paths": [
+        "ext/mysqlnd/mysqlnd_alloc.c",
+        "ext/mysqlnd/mysqlnd_wireprotocol.c"
+      ]
     }
   ],
   "verification_limits": {

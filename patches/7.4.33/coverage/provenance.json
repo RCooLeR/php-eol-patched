@@ -548,6 +548,117 @@
         "ext/standard/proc_open.c",
         "win32/codepage.h"
       ]
+    },
+    {
+      "file": "CVE-2024-8928.patch",
+      "sha256": "414560098a0e640e5df09240e6bc97cf6d9607225b2fa126ac09bbe0d6d73bd9",
+      "sources": [
+        "https://github.com/remicollet/php-src-security/commit/fdd93f2a1e1811c574914cb8d1f29572d0e0a904",
+        "https://github.com/remicollet/php-src-security/commit/aae977ed00ede97edaac12eaa47a3032fb756687",
+        "https://github.com/php/php-src/commit/c47d357db57d312b12b5a1645b61bab848163b82",
+        "https://github.com/php/php-src/commit/45d7350a8ad72b92787a9910281ceab2b7ed6afc",
+        "https://github.com/php/php-src/security/advisories/GHSA-626f-5vcj-8h2p"
+      ],
+      "adaptation": "Production source changes only. Include the upload table reset after destruction and retain the allocator exit.",
+      "paths": [
+        "Zend/zend.c",
+        "Zend/zend.h",
+        "Zend/zend_alloc.c",
+        "Zend/zend_execute_API.c",
+        "main/main.c",
+        "main/php_open_temporary_file.c",
+        "main/php_open_temporary_file.h",
+        "main/rfc1867.c",
+        "main/streams/plain_wrapper.c"
+      ]
+    },
+    {
+      "file": "CVE-2026-150387.patch",
+      "sha256": "836713c82e1f72b0b9384b31223c89e3f5e931adc3150c466e440f7a8e2c76f0",
+      "sources": [
+        "https://github.com/remicollet/php-src-security/commit/ce3b370758ffe01cf6ff264680f8412e5b2067e7",
+        "https://github.com/php/php-src/commit/9038f7cf744c9579fa2fcb9eb6873f4829f89be7",
+        "https://github.com/php/php-src/security/advisories/GHSA-q8fm-p8fx-h6r6"
+      ],
+      "adaptation": "Production source changes only.",
+      "paths": [
+        "sapi/fpm/status.html.in"
+      ]
+    },
+    {
+      "file": "CVE-2026-151055.patch",
+      "sha256": "61fdac7670e766d47cb3b6661fc762f1d22535d38e91d69e87a3cec837bf0f7c",
+      "sources": [
+        "https://github.com/remicollet/php-src-security/commit/69d5bc4e0cca8679bde3e91f5a78477118254f42",
+        "https://github.com/php/php-src/commit/f5c2909bb4e0afbfe102e427f20520afcd82c90a",
+        "https://github.com/php/php-src/security/advisories/GHSA-m3cq-rxj5-32q9"
+      ],
+      "adaptation": "Production source changes only.",
+      "paths": [
+        "ext/soap/php_schema.c",
+        "ext/soap/php_sdl.h"
+      ]
+    },
+    {
+      "file": "CVE-2026-151056.patch",
+      "sha256": "17b051e7b99f6d4845dce3bf5f8ff6b6fe2fb12271a23583144a6de04e234493",
+      "sources": [
+        "https://github.com/remicollet/php-src-security/commit/a0f26d72e9597d3299aa51ad9664a08dbb42e197",
+        "https://github.com/remicollet/php-src-security/commit/43bf6bdf84ac15522604cad22c543f4dc398cf6b",
+        "https://github.com/php/php-src/commit/797e3ea97599e3276bc71c1350ed056af435e4a4",
+        "https://github.com/php/php-src/commit/4c8dc6d641486ce484d355d64b2d9de385cb20ba",
+        "https://github.com/php/php-src/security/advisories/GHSA-2j6r-mvv5-p6pf"
+      ],
+      "adaptation": "Production source changes only. Include group cycle detection before the depth limit. Apply after CVE-2026-151055.",
+      "paths": [
+        "ext/soap/php_schema.c",
+        "ext/soap/php_sdl.h"
+      ]
+    },
+    {
+      "file": "CVE-2026-150728.patch",
+      "sha256": "20d75f8c1f58268d88dd1daea9a52b94381267c2010cdc385ec294934b47a57b",
+      "sources": [
+        "https://github.com/remicollet/php-src-security/commit/baea8de7500de4618f5e021b0ba509c1db101485",
+        "https://github.com/php/php-src/commit/93347aef06e659ae536d420d25be611b83ae32aa",
+        "https://github.com/php/php-src/security/advisories/GHSA-8mvj-9vcm-2r68"
+      ],
+      "adaptation": "Production source changes only.",
+      "paths": [
+        "ext/session/mod_files.c"
+      ]
+    },
+    {
+      "file": "CVE-2026-150690.patch",
+      "sha256": "78e15278008241c23616aeadc89bdca5f4ac3297dc344cdfe8639a03d2290fc0",
+      "sources": [
+        "https://github.com/remicollet/php-src-security/commit/d1993a1ccc0986c30066e1cfd4ec892d778f54fb",
+        "https://github.com/php/php-src/commit/287160062d6054fb560794da8678523a9e61fa88",
+        "https://github.com/php/php-src/security/advisories/GHSA-846w-7xwm-8x7c"
+      ],
+      "adaptation": "Production source changes only. Include the new atomic operations header for the bundled OPcache build.",
+      "paths": [
+        "Zend/zend_atomic.h",
+        "ext/opcache/ZendAccelerator.c",
+        "ext/opcache/zend_accelerator_hash.c",
+        "ext/opcache/zend_accelerator_hash.h",
+        "ext/opcache/zend_accelerator_module.c",
+        "ext/opcache/zend_file_cache.c"
+      ]
+    },
+    {
+      "file": "CVE-2026-151083.patch",
+      "sha256": "00125263252380b547863777420b197723d6a08c42cb758eacee84440413eb5d",
+      "sources": [
+        "https://github.com/remicollet/php-src-security/commit/3162a166d647bd08596bacb03ae075785a3f77fe",
+        "https://github.com/php/php-src/commit/b7fee457cb1d1faa5eaf301f0ba3120ac010ebdb",
+        "https://github.com/php/php-src/security/advisories/GHSA-588p-2r25-9crr"
+      ],
+      "adaptation": "Production source changes only.",
+      "paths": [
+        "ext/mysqlnd/mysqlnd_alloc.c",
+        "ext/mysqlnd/mysqlnd_wireprotocol.c"
+      ]
     }
   ],
   "verification_limits": {

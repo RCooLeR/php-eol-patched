@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="urn:catalog"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" targetNamespace="urn:catalog">
+  <types>
+    <xsd:schema targetNamespace="urn:catalog">
+      <xsd:attribute name="code" type="xsd:string"/>
+      <xsd:attributeGroup name="Identifiers">
+        <xsd:attribute ref="tns:code"/>
+      </xsd:attributeGroup>
+      <xsd:group name="Fields">
+        <xsd:sequence>
+          <xsd:element name="title" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:group>
+      <xsd:complexType name="Book">
+        <xsd:group ref="tns:Fields"/>
+        <xsd:attributeGroup ref="tns:Identifiers"/>
+      </xsd:complexType>
+      <xsd:element name="book" type="tns:Book"/>
+    </xsd:schema>
+  </types>
+  <message name="Request"><part name="record" element="tns:book"/></message>
+  <portType name="Catalog">
+    <operation name="add"><input message="tns:Request"/></operation>
+  </portType>
+  <binding name="CatalogBinding" type="tns:Catalog">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="add">
+      <soap:operation soapAction="urn:catalog#add"/>
+      <input><soap:body use="literal"/></input>
+    </operation>
+  </binding>
+  <service name="CatalogService">
+    <port name="CatalogPort" binding="tns:CatalogBinding">
+      <soap:address location="http://localhost/catalog"/>
+    </port>
+  </service>
+</definitions>
