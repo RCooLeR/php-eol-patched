@@ -4,6 +4,14 @@ version=${1:-$(php -n -r 'echo PHP_VERSION;')}
 source /tests/extensions.sh
 php "${php_args[@]}" -d phar.readonly=0 /tests/ordinary-compatibility.php
 php "${php_args[@]}" /tests/ordinary-https.php
+case "$version:$(uname -m)" in
+    8.0.30:x86_64|8.1.34:*)
+        for mode in function tracing; do
+            php "${php_args[@]}" -d opcache.enable_cli=1 -d opcache.jit_buffer_size=16M \
+                -d opcache.file_update_protection=0 -d opcache.jit="$mode" /tests/ordinary-jit.php
+        done
+        ;;
+esac
 bash /tests/phpt.sh "$version"
 bash /tests/critical-native.sh "$version"
 if [ "$version" = 7.4.33 ]; then bash /tests/batch2-cli-server.sh; fi
