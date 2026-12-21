@@ -1,10 +1,21 @@
 <?php
-/* Small valid inputs for archive, session and timezone compatibility. */
+/* Ordinary inputs for shell quoting, archives, sessions, timezones and HTTP. */
 function ordinaryCheck($condition, $message)
 {
     if (!$condition) {
         throw new RuntimeException($message);
     }
+}
+
+$locale = setlocale(LC_CTYPE, 0);
+ordinaryCheck(setlocale(LC_CTYPE, 'C.UTF-8', 'C.utf8') !== false, 'Select UTF-8 locale');
+try {
+    // Check the escaped strings only. No command is executed.
+    ordinaryCheck(escapeshellcmd("caf\xc3\xa92") === "caf\xc3\xa9''2", 'Command after a multibyte character');
+    ordinaryCheck(escapeshellarg("caf\xc3\xa92") === "'caf\xc3\xa9''2'", 'Argument after a multibyte character');
+    ordinaryCheck(escapeshellarg('book 2') === "'book 2'", 'Ordinary ASCII argument');
+} finally {
+    setlocale(LC_CTYPE, $locale);
 }
 
 $directory = sys_get_temp_dir() . '/php-ordinary-' . getmypid() . '-' . uniqid();

@@ -19,8 +19,9 @@ Scores are the published CVSS base scores, with the version shown beside each
 number and a link to its source. The assigning CVE Numbering Authority's (CNA)
 newest published CVSS version is preferred. CISA-ADP, NVD or vendor scores fill
 gaps; CNA and NVD ratings can differ. Scores describe the original vulnerability, not the
-remaining risk after this repository's fixes or mitigations. Scores for the
-November releases were checked on 2026-11-19 and earlier entries on 2026-10-27.
+remaining risk after this repository's fixes or mitigations. Scores for the December
+critical advisories were checked on 2026-12-21, November releases on 2026-11-19
+and earlier entries on 2026-10-27.
 
 ## CVEs with missing fixes
 
@@ -33,6 +34,27 @@ November releases were checked on 2026-11-19 and earlier entries on 2026-10-27.
 These remaining gaps require a compatible backport, a dependency repair or a
 published follow-up that covers the remaining path. The two critical EOL
 mitigations are listed separately below and are not complete fixes.
+
+## December 2026 PHP critical advisories
+
+The [December 17 releases](https://www.php.net/ChangeLog-8.php#8.2.37) include
+five critical advisories. Three apply to these CLI and FPM images. The 18
+backports below cover both runtime variants. The other two advisories require
+the Apache module, which these images do not build.
+
+| CVE | CVSS v4.0 | What changed | Repository coverage |
+| --- | ---: | --- | --- |
+| [CVE-2026-151070](https://github.com/php/php-src/security/advisories/GHSA-2pc2-jj6q-5rph) | 9.3 | Escape incomplete GB18030 lead bytes in mysqlnd for mysqli and PDO MySQL | Fixed by backport in all eight versions |
+| [CVE-2026-128988](https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp) | 9.2 | Preserve shell quoting across multibyte character boundaries in `escapeshellcmd()`, `escapeshellarg()` and the additional parameters to `mail()` | Fixed by backport in all eight versions |
+| [CVE-2026-150691](https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m) | 9.2 | Reset shared function metadata left by an interrupted OPcache JIT compilation | Fixed by backport in 8.0 on amd64 and 8.1 on both architectures. 5.6–7.4 and 8.0 on arm64 have no JIT |
+| [CVE-2026-150630](https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r) | 9.2 | Interrupted Apache module includes | Not affected, no `apache2handler` |
+| [CVE-2026-151113](https://github.com/php/php-src/security/advisories/GHSA-6mvj-rw88-vq2q) | 9.2 | Apache module internal redirects | Not affected, no `apache2handler` |
+
+The PHP 5.6 patches come from [Surý's PHP 5.6.40-114 package](https://packages.sury.org/php/pool/main/p/php5.6/php5.6_5.6.40-114%2Bdebsuryorg12.1%2B1.debian.tar.xz).
+PHP 7.0–8.1 use [Remi Collet's maintenance branches](https://github.com/remicollet/php-src-security).
+Each version's `coverage/provenance.json` records the upstream fixes, backport
+sources and checksums. The JIT stays disabled by default. Tests enable it
+only for ordinary function and tracing workloads on supported builds.
 
 ## November 2026 PHP security releases
 

@@ -433,6 +433,50 @@
       "paths": [
         "ext/standard/http_fopen_wrapper.c"
       ]
+    },
+    {
+      "file": "CVE-2026-151070.patch",
+      "sha256": "c01785a38d25511ee232cf30cf411c635c66098894f39d9ab756669a09128690",
+      "sources": [
+        "https://github.com/remicollet/php-src-security/commit/eff778edb70e02e5781a085d177ebebda14aec3e",
+        "https://github.com/php/php-src/commit/d4ef038cf4e50cd122a05b43236150044f81e412",
+        "https://github.com/php/php-src/security/advisories/GHSA-2pc2-jj6q-5rph"
+      ],
+      "adaptation": "Branch maintenance patch, production source changes only.",
+      "paths": [
+        "ext/mysqlnd/mysqlnd_charset.c"
+      ]
+    },
+    {
+      "file": "CVE-2026-128988.patch",
+      "sha256": "ecfcac1dc450ee27a2d92b1b671b624be422570478de68affa86be195d0b9a18",
+      "sources": [
+        "https://github.com/remicollet/php-src-security/commit/6f3b36023d3836e7a655edd98c207caf0b34333d",
+        "https://github.com/php/php-src/commit/ad97abde76357439b6a841bd10a822ae6f9b2bd7",
+        "https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp"
+      ],
+      "adaptation": "Branch maintenance patch, production source changes only.",
+      "paths": [
+        "TSRM/tsrm_win32.c",
+        "ext/standard/exec.c",
+        "ext/standard/proc_open.c",
+        "win32/codepage.h"
+      ]
+    },
+    {
+      "file": "CVE-2026-150691.patch",
+      "sha256": "0ffef08ce6b1ceea667ae1833235b5661a682598e358396d8f163dd0a12143e6",
+      "sources": [
+        "https://github.com/remicollet/php-src-security/commit/d783a93bb6a49e0a45099e3f089234cf0314e634",
+        "https://github.com/php/php-src/commit/3344cfcc9939b4efe4f1267bec82e2194dca8c50",
+        "https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m"
+      ],
+      "adaptation": "Use the upstream GNU release fence when the compiler defines __ATOMIC_RELEASE. This branch lacks the HAVE_GNUC_ATOMICS configure check.",
+      "paths": [
+        "ext/opcache/ZendAccelerator.h",
+        "ext/opcache/jit/zend_jit.c",
+        "ext/opcache/jit/zend_jit_trace.c"
+      ]
     }
   ],
   "verification_limits": {
