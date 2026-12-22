@@ -59,7 +59,7 @@ docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/rcooler/php-eol
 
 The matching source export is published first as `<release>-source-<full-commit>-<run-id>-<attempt>`. Use the same build suffix as the runtime when obtaining its source. `<release>-source` follows the current release. Only a run for the current `main` commit updates release tags; an older rerun publishes only its run-specific tags. Versions publish independently after their own checks, so a failed version does not prevent another version from publishing.
 
-CI uses `ubuntu-24.04` for amd64 and `ubuntu-24.04-arm` for arm64. Each runs the minimal and Debian profiles, the shared regression target and the applicable application example. Architecture-specific staging tags end in `-amd64` or `-arm64`; release manifests are created only after both jobs pass. For a publication retry, rerun all jobs so both architecture tags belong to the same run attempt.
+CI uses `ubuntu-24.04` for amd64 and `ubuntu-24.04-arm` for arm64. Each runs the minimal and Debian profiles, the shared regression target and the applicable application example.
 
 For maintainers: [GHCR creates new packages as private](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#pushing-container-images), even for a public repository. After the first publication, set the package visibility to **Public** in its GitHub package settings and verify an anonymous pull. Until then, pulls require package access. Pull requests, other branches and manual test runs do not publish images.
 

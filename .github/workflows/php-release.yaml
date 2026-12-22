@@ -39,6 +39,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - name: Test GHCR publisher
+        run: python3 -B .github/scripts/test_publish_images.py
       - name: Check Dockerfile and Compose
         run: |
           docker buildx bake --check --set "*.platform=linux/$ARCH" "$TARGET" "$TARGET-debian"
@@ -86,29 +88,20 @@ jobs:
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/php-eol-patched"
-          build_id="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           docker buildx bake --load --set "*.platform=linux/$ARCH" "$TARGET" \
             --set "$TARGET.target=source" \
             --set "$TARGET.tags=php-eol-patched:$PHP_RELEASE-source"
           trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
           printf '%s\n' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          for variant in -source "" -debian; do
-            tag="$PHP_RELEASE$variant-$build_id-$ARCH"
-            docker tag "php-eol-patched:$PHP_RELEASE$variant" "$image:$tag"
-            if ! docker push "$image:$tag"; then
-              echo "Retrying the push of $image:$tag in 15 seconds"
-              sleep 15
-              docker push "$image:$tag"
-            fi
-          done
+          unset REGISTRY_TOKEN
+          python3 -B .github/scripts/publish_images.py stage
 
   publish:
     name: Publish PHP ${{ inputs.version }} manifests
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 35
     permissions:
       contents: read
       packages: write
@@ -124,25 +117,7 @@ jobs:
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/php-eol-patched"
-          build_id="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
           printf '%s\n' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          # Source manifests must be available before their matching runtimes.
-          for variant in -source "" -debian; do
-            tag="$PHP_RELEASE$variant-$build_id"
-            docker buildx imagetools create --tag "$image:$tag" \
-              "$image:$tag-amd64" "$image:$tag-arm64"
-            docker buildx imagetools inspect --raw "$image:$tag" | \
-              jq -e '[.manifests[].platform | .os + "/" + .architecture] | sort == ["linux/amd64", "linux/arm64"]'
-          done
-          # Rerunning an older commit must not replace the current release tags.
-          current_main=$(git ls-remote origin refs/heads/main | cut -f1)
-          if [ "$current_main" = "$GITHUB_SHA" ]; then
-            for variant in -source "" -debian; do
-              tag="$PHP_RELEASE$variant"
-              docker buildx imagetools create --tag "$image:$tag" "$image:$tag-$build_id"
-            done
-          else
-            printf '%s\n' 'Published run-specific tags; main has advanced, so release tags were left unchanged.'
-          fi
+          unset REGISTRY_TOKEN
+          python3 -B .github/scripts/publish_images.py publish
