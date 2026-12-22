@@ -57,7 +57,11 @@ docker pull ghcr.io/rcooler/php-eol-patched:7.1.33-debian
 docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/rcooler/php-eol-patched:7.1.33-debian
 ```
 
-The matching source export is published first as `<release>-source-<full-commit>-<run-id>-<attempt>`. Use the same build suffix as the runtime when obtaining its source. `<release>-source` follows the current release. Only a run for the current `main` commit updates release tags; an older rerun publishes only its run-specific tags. Versions publish independently after their own checks, so a failed version does not prevent another version from publishing.
+The matching source export is published first as `<release>-source-<full-commit>-<run-id>-<attempt>`. Use the same build suffix as the runtime when obtaining its source. `<release>-source` follows the current release. Each PHP version publishes independently.
+
+On pushes to `main`, CI checks the configuration digest and layer count of each `-amd64` and `-arm64` upload against the local image. Once both jobs pass, CI verifies that the source, minimal and Debian manifests reference the expected image digests for both platforms. Only the current `main` commit can update release tags. CI reads each tag back from GHCR and checks its digest against the run-specific manifest.
+
+If an upload or verification fails, CI retries that operation after 15, 30, 60 and 120 seconds. If the retries run out, use **Re-run all jobs** in GitHub Actions. Both architectures must come from the same run attempt.
 
 CI uses `ubuntu-24.04` for amd64 and `ubuntu-24.04-arm` for arm64. Each runs the minimal and Debian profiles, the shared regression target and the applicable application example.
 
